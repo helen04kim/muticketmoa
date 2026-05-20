@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>뮤티켓모아 — 연극·뮤지컬 최저가 할인 모아보기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --bg2: #f8f8f6;
+      --bg3: #f2f1ee;
+      --text: #1a1a18;
+      --text2: #6b6b67;
+      --text3: #a8a8a4;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --red: #E24B4A;
+      --red-bg: #FAECE7;
+      --red-text: #993C1D;
+      --blue-bg: #E6F1FB;
+      --blue-text: #185FA5;
+      --green: #639922;
+      --green-bg: #EAF3DE;
+      --green-text: #3B6D11;
+      --purple-bg: #EEEDFE;
+      --purple-text: #534AB7;
+      --gray-bg: #F1EFE8;
+      --gray-text: #5F5E5A;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 24px;
+      height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 18px; font-weight: 500; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
+    .logo span { color: var(--red); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .btn-outline {
+      font-size: 13px; color: var(--text2);
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      padding: 6px 14px; cursor: pointer; background: none;
+      font-family: inherit;
+    }
+    .btn-outline:hover { background: var(--bg2); }
+
+    /* ── PROFILE BAR ── */
+    .profile-bar {
+      background: var(--bg2);
+      border-bottom: 0.5px solid var(--border);
+      padding: 10px 24px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .profile-label { font-size: 12px; color: var(--text3); white-space: nowrap; }
+    .tag {
+      font-size: 12px; border-radius: 20px; padding: 4px 12px;
+      cursor: pointer; border: 0.5px solid var(--border);
+      background: var(--bg); color: var(--text2);
+      font-family: inherit; white-space: nowrap;
+    }
+    .tag:hover { border-color: var(--border2); }
+    .tag.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .tag.none-tag { border-style: dashed; color: var(--text3); }
+    .pdivider { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+    .toggle-wrap { display: flex; align-items: center; gap: 6px; }
+    .toggle-label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+    .toggle { position: relative; width: 32px; height: 18px; cursor: pointer; display: inline-block; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track { position: absolute; inset: 0; background: var(--border2); border-radius: 9px; transition: background 0.2s; }
+    .toggle input:checked + .toggle-track { background: var(--text); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: white; border-radius: 50%; transition: left 0.2s; pointer-events: none; }
+    .toggle input:checked ~ .toggle-thumb { left: 17px; }
+
+    /* ── PAGE VIEWS ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ══════════════════════════════
+       LIST PAGE
+    ══════════════════════════════ */
+    .list-top {
+      padding: 20px 24px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .search-wrap { position: relative; flex: 1; max-width: 360px; }
+    .search-input {
+      width: 100%; font-size: 14px; padding: 9px 14px 9px 36px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg2); color: var(--text); font-family: inherit;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--text); background: var(--bg); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--text3); pointer-events: none; }
+    .sort-select {
+      font-size: 13px; color: var(--text2);
+      border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 8px 12px; background: var(--bg); cursor: pointer; font-family: inherit;
+    }
+
+    .show-grid {
+      padding: 16px 24px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .show-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: var(--bg);
+    }
+    .show-card:hover { border-color: var(--border2); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 500; color: var(--text); }
+    .card-venue { font-size: 12px; color: var(--text3); margin-top: 3px; }
+    .best-price-box { text-align: right; flex-shrink: 0; }
+    .best-label { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+    .best-amount { font-size: 20px; font-weight: 500; color: var(--red); white-space: nowrap; }
+    .best-original { font-size: 12px; color: var(--text3); text-decoration: line-through; }
+
+    .card-discounts { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .card-disc-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px;
+      background: var(--bg2); border-radius: var(--radius);
+    }
+    .card-disc-left { display: flex; align-items: center; gap: 7px; }
+    .badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap;
+    }
+    .b-ts { background: var(--red-bg); color: var(--red-text); }
+    .b-kt { background: var(--blue-bg); color: var(--blue-text); }
+    .b-student { background: var(--purple-bg); color: var(--purple-text); }
+    .b-youth { background: var(--purple-bg); color: var(--purple-text); }
+    .b-early { background: var(--green-bg); color: var(--green-text); }
+    .b-unseat { background: var(--gray-bg); color: var(--gray-text); }
+    .disc-name { font-size: 13px; color: var(--text); }
+    .disc-expire { font-size: 11px; color: var(--text3); }
+    .card-disc-right { display: flex; align-items: baseline; gap: 6px; }
+    .disc-pct { font-size: 12px; color: var(--text2); }
+    .disc-price { font-size: 13px; font-weight: 500; color: var(--text); }
+    .disc-price.best { color: var(--red); }
+    .urgent { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--red-text); background: var(--red-bg); padding: 3px 9px; border-radius: 20px; }
+    .urgent-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 0.5px solid var(--border); }
+    .card-period { font-size: 12px; color: var(--text3); }
+    .wish-btn {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 5px 11px; cursor: pointer; background: none; color: var(--text2); font-family: inherit;
+    }
+    .wish-btn:hover { background: var(--bg2); }
+    .wish-btn.active { color: var(--red); border-color: var(--red); }
+    .no-results { text-align: center; padding: 60px 24px; color: var(--text3); font-size: 14px; }
+
+    /* ══════════════════════════════
+       DETAIL PAGE
+    ══════════════════════════════ */
+    .detail-header {
+      border-bottom: 0.5px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .back-btn {
+      font-size: 13px; color: var(--text2);
+      border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 5px 12px; cursor: pointer; background: none; font-family: inherit;
+      white-space: nowrap;
+    }
+    .back-btn:hover { background: var(--bg2); }
+    .detail-show-name { font-size: 16px; font-weight: 500; }
+    .detail-show-venue { font-size: 12px; color: var(--text3); }
+
+    .detail-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+    .cal-section {
+      padding: 20px 24px;
+      border-right: 0.5px solid var(--border);
+    }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-month { font-size: 15px; font-weight: 500; }
+    .cal-arrow {
+      font-size: 13px; border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 4px 10px; cursor: pointer; background: none; color: var(--text2); font-family: inherit;
+    }
+    .cal-arrow:hover { background: var(--bg2); }
+    .cal-legend { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .cal-dow { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 3px; }
+    .dow-cell { text-align: center; font-size: 11px; color: var(--text3); padding: 3px 0; }
+    .dow-cell.sun { color: var(--red); }
+    .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .day-cell {
+      border-radius: var(--radius); padding: 5px 3px; cursor: pointer;
+      text-align: center; min-height: 58px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: 0.5px solid transparent; transition: border-color 0.1s;
+    }
+    .day-cell:hover:not(.na):not(.empty) { border-color: var(--border2); background: var(--bg2); }
+    .day-cell.selected { border-color: var(--text) !important; background: var(--bg2); }
+    .day-cell.empty, .day-cell.na { pointer-events: none; }
+    .day-cell.na { opacity: 0.25; }
+    .day-num { font-size: 13px; color: var(--text2); }
+    .day-num.is-sun { color: var(--red); }
+    .day-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .day-price { font-size: 10px; font-weight: 500; }
+    .price-sale { color: var(--red); }
+    .price-ok { color: var(--green); }
+    .price-normal { color: var(--text2); }
+    .times-row { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+    .time-badge { font-size: 9px; padding: 1px 4px; border-radius: 3px; background: var(--bg2); color: var(--text3); }
+    .time-badge.sale { background: var(--red-bg); color: var(--red-text); }
+
+    .right-panel { padding: 18px 16px; display: flex; flex-direction: column; }
+    .seat-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .seat-label { font-size: 12px; color: var(--text3); }
+    .panel-date { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+    .sel-info-box {
+      background: var(--bg2); border-radius: var(--radius);
+      padding: 10px 13px; margin-bottom: 14px;
+    }
+    .sel-cast { font-size: 12px; color: var(--text2); margin-bottom: 2px; }
+    .sel-times { font-size: 12px; color: var(--text3); }
+    .disc-list { display: flex; flex-direction: column; flex: 1; }
+    .discount-item { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+    .discount-item:last-child { border-bottom: none; }
+    .di-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; gap: 4px; }
+    .di-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .di-name { font-size: 13px; color: var(--text); }
+    .di-right { display: flex; align-items: baseline; gap: 4px; flex-shrink: 0; }
+    .di-pct { font-size: 11px; color: var(--text2); }
+    .di-price { font-size: 14px; font-weight: 500; color: var(--text); }
+    .di-price.best { color: var(--red); }
+    .di-expire { font-size: 11px; color: var(--text3); }
+    .di-urgent { font-size: 11px; color: var(--red-text); }
+    .book-btn {
+      display: block; width: 100%; margin-top: 5px; padding: 6px 0;
+      font-size: 12px; border: 0.5px solid var(--border); border-radius: var(--radius);
+      cursor: pointer; background: none; color: var(--text2);
+      text-align: center; font-family: inherit;
+    }
+    .book-btn:hover { background: var(--bg2); }
+    .book-btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .bottom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 0.5px solid var(--border); margin-top: 8px;
+    }
+    .icon-btn {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 6px 12px; cursor: pointer; background: none; color: var(--text2); font-family: inherit;
+    }
+    .icon-btn:hover { background: var(--bg2); }
+    .icon-btn.on { color: var(--red); border-color: var(--red); }
+    .report-link { text-align: center; padding-top: 12px; font-size: 11px; color: var(--text3); }
+    .report-link a { color: var(--text2); text-decoration: underline; cursor: pointer; }
+    .no-disc { text-align: center; padding: 24px 0; font-size: 13px; color: var(--text3); line-height: 1.8; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .site-header { padding: 0 16px; }
+      .profile-bar { padding: 10px 16px; }
+      .list-top { padding: 16px 16px 0; }
+      .show-grid { padding: 12px 16px 40px; grid-template-columns: 1fr; }
+      .detail-header { padding: 12px 16px; }
+      .detail-body { grid-template-columns: 1fr; }
+      .cal-section { border-right: none; border-bottom: 0.5px solid var(--border); padding: 14px 16px; }
+      .right-panel { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ GLOBAL HEADER ══ -->
+<header class="site-header">
+  <a class="logo" href="#" onclick="showPage('list'); return false;">뮤<span>티</span>켓모아</a>
+  <div class="header-right">
+    <button class="btn-outline" onclick="alert('로그인 기능은 준비 중이에요!')">로그인</button>
+  </div>
+</header>
+
+<!-- ══ PROFILE BAR (공통) ══ -->
+<div class="profile-bar" id="profileBar">
+  <span class="profile-label">통신사</span>
+  <button class="tag active" data-group="telecom" data-val="kt">KT</button>
+  <button class="tag" data-group="telecom" data-val="skt">SKT</button>
+  <button class="tag" data-group="telecom" data-val="lgu">LGU+</button>
+  <button class="tag none-tag" data-group="telecom" data-val="none">없음</button>
+  <div class="pdivider"></div>
+  <span class="profile-label">신분</span>
+  <button class="tag active" data-group="identity" data-val="student">대학생</button>
+  <button class="tag" data-group="identity" data-val="general">일반</button>
+  <button class="tag" data-group="identity" data-val="youth">청소년</button>
+  <div class="pdivider"></div>
+  <div class="toggle-wrap">
+    <label class="toggle">
+      <input type="checkbox" id="unseatToggle" checked>
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+    <span class="toggle-label">비지정석 포함</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     LIST PAGE
+════════════════════════════════ -->
+<div class="page active" id="page-list">
+  <div class="list-top">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="공연 검색..." id="searchInput">
+    </div>
+    <select class="sort-select" id="sortSelect">
+      <option value="best">최저가순</option>
+      <option value="discount">할인율순</option>
+      <option value="closing">마감임박순</option>
+    </select>
+  </div>
+  <div class="show-grid" id="showGrid"></div>
+</div>
+
+<!-- ════════════════════════════════
+     DETAIL PAGE
+════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="detail-header">
+    <button class="back-btn" onclick="showPage('list')">← 목록으로</button>
+    <div>
+      <div class="detail-show-name" id="detailName"></div>
+      <div class="detail-show-venue" id="detailVenue"></div>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <div class="cal-section">
+      <div class="cal-nav">
+        <button class="cal-arrow" id="prevMonth">← 이전</button>
+        <span class="cal-month" id="calMonthLabel"></span>
+        <button class="cal-arrow" id="nextMonth">다음 →</button>
+      </div>
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>타임세일</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>할인 있음</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--border2)"></div>정가</div>
+      </div>
+      <div class="cal-dow">
+        <div class="dow-cell sun">일</div>
+        <div class="dow-cell">월</div><div class="dow-cell">화</div>
+        <div class="dow-cell">수</div><div class="dow-cell">목</div>
+        <div class="dow-cell">금</div><div class="dow-cell">토</div>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+
+    <div class="right-panel">
+      <div class="seat-row" id="seatRow">
+        <span class="seat-label">좌석 등급</span>
+      </div>
+      <div class="panel-date" id="panelDate">날짜를 선택해주세요</div>
+      <div class="sel-info-box" id="selInfoBox" style="display:none">
+        <div class="sel-cast" id="panelCast"></div>
+        <div class="sel-times" id="panelTimes"></div>
+      </div>
+      <div class="disc-list" id="discList">
+        <div class="no-disc">← 달력에서 날짜를 선택하면<br>적용 가능한 할인을 보여드려요</div>
+      </div>
+      <div class="bottom-row">
+        <button class="icon-btn" id="wishBtn" onclick="toggleWish()">♡ 찜하기</button>
+        <button class="icon-btn" onclick="toggleAlert()">🔔 타임세일 알림</button>
+      </div>
+      <div class="report-link">
+        <a href="mailto:muticketmoa@gmail.com">할인 정보 제보하기</a> · <a href="mailto:muticketmoa@gmail.com">오류 신고</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// 데이터 — 여기에 공연과 할인 정보를 추가하세요
+// ══════════════════════════════════════════
+const SHOWS = [
+  {
+    id: 'rebecca',
+    title: '레베카',
+    venue: '블루스퀘어 신한카드홀',
+    period: '2026.04.12 – 07.06',
+    seats: ['R', 'S', 'A'],
+    basePrice: { R: 150000, S: 120000, A: 90000, U: 70000 },
+    bookUrl: { interpark: 'https://tickets.interpark.com', yes24: 'https://ticket.yes24.com' },
+    // 공연 있는 날짜들 (year, month는 0-index)
+    schedule: [
+      // 6월 (month: 5)
+      { year:2026, month:5, d:8,  dow:1, times:['19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:9,  dow:2, times:['14:00','19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:10, dow:3, times:['19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:11, dow:4, times:['19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:12, dow:5, times:['14:00','19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:13, dow:6, times:['14:00','19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:14, dow:0, times:['14:00','19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:15, dow:1, times:['19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:18, dow:4, times:['14:00','19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:19, dow:5, times:['19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:20, dow:6, times:['14:00','19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:21, dow:0, times:['14:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:25, dow:4, times:['14:00','19:00'], cast:'김소현·박은태' },
+      { year:2026, month:5, d:26, dow:5, times:['19:00'], cast:'이건명·민영기' },
+      { year:2026, month:5, d:27, dow:6, times:['14:00','19:00'], cast:'김소현·박은태' },
+    ],
+    // 할인 정의
+    discounts: [
+      {
+        id: 'timesale_ip',
+        badge: 'b-ts', label: '🔥 타임세일', name: '인터파크 주말특가',
+        pct: 25, expire: '6월 15일(월) 자정 마감', urgent: true,
+        // 적용 날짜 지정 (비워두면 전 기간)
+        activeDates: [13, 14],
+        condition: (s) => true,
+        appliesToUnseat: true,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'kt',
+        badge: 'b-kt', label: 'KT', name: 'KT 멤버십 20%',
+        pct: 20, expire: '~2026.06.30 · 회당 2매',
+        condition: (s) => s.telecom === 'kt',
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'skt',
+        badge: 'b-kt', label: 'SKT', name: 'T멤버십 15%',
+        pct: 15, expire: '~2026.07.31',
+        condition: (s) => s.telecom === 'skt',
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'student',
+        badge: 'b-student', label: '대학생', name: '대학생 할인 15%',
+        pct: 15, expire: '상시 · 학생증 지참',
+        condition: (s) => s.identity === 'student',
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'youth',
+        badge: 'b-youth', label: '청소년', name: '청소년 할인 20%',
+        pct: 20, expire: '상시 · 학생증/청소년증 지참',
+        condition: (s) => s.identity === 'youth',
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'unseat',
+        badge: 'b-unseat', label: '비지정석', name: '네이버 비지정석',
+        pct: null, expire: '회차당 선착순 50석',
+        condition: (s) => s.unseat,
+        appliesToUnseat: true, isUnseat: true,
+        fixedPrice: { R:70000, S:70000, A:70000, U:70000 },
+        bookLink: 'https://booking.naver.com'
+      }
+    ]
+  },
+  {
+    id: 'jekyll',
+    title: '지킬앤하이드',
+    venue: '샤롯데씨어터',
+    period: '2026.05.09 – 08.10',
+    seats: ['VIP', 'R', 'S', 'A'],
+    basePrice: { VIP: 190000, R: 160000, S: 130000, A: 100000, U: 80000 },
+    bookUrl: { yes24: 'https://ticket.yes24.com' },
+    schedule: [
+      { year:2026, month:5, d:9,  dow:2, times:['19:30'], cast:'홍광호·지현준' },
+      { year:2026, month:5, d:10, dow:3, times:['19:30'], cast:'김준수·홍광호' },
+      { year:2026, month:5, d:13, dow:6, times:['14:00','19:30'], cast:'홍광호·지현준' },
+      { year:2026, month:5, d:14, dow:0, times:['14:00','18:00'], cast:'김준수·홍광호' },
+      { year:2026, month:5, d:16, dow:2, times:['19:30'], cast:'홍광호·지현준' },
+      { year:2026, month:5, d:17, dow:3, times:['19:30'], cast:'김준수·홍광호' },
+      { year:2026, month:5, d:20, dow:6, times:['14:00','19:30'], cast:'홍광호·지현준' },
+      { year:2026, month:5, d:21, dow:0, times:['14:00','18:00'], cast:'김준수·홍광호' },
+      { year:2026, month:5, d:25, dow:4, times:['19:30'], cast:'홍광호·지현준' },
+      { year:2026, month:5, d:27, dow:6, times:['14:00','19:30'], cast:'김준수·홍광호' },
+    ],
+    discounts: [
+      {
+        id: 'student',
+        badge: 'b-student', label: '대학생', name: '대학생 할인 20%',
+        pct: 20, expire: '상시 · 학생증 지참',
+        condition: (s) => s.identity === 'student',
+        appliesToUnseat: false,
+        bookLink: 'https://ticket.yes24.com'
+      },
+      {
+        id: 'kt',
+        badge: 'b-kt', label: 'KT', name: 'KT 현장할인 15%',
+        pct: 15, expire: '~2026.07.31 · 현장 수령',
+        condition: (s) => s.telecom === 'kt',
+        appliesToUnseat: false,
+        bookLink: 'https://ticket.yes24.com'
+      },
+      {
+        id: 'youth',
+        badge: 'b-youth', label: '청소년', name: '청소년 할인 20%',
+        pct: 20, expire: '상시',
+        condition: (s) => s.identity === 'youth',
+        appliesToUnseat: false,
+        bookLink: 'https://ticket.yes24.com'
+      }
+    ]
+  },
+  {
+    id: 'mathari',
+    title: '마타하리',
+    venue: '예술의전당 오페라극장',
+    period: '2026.06.03 – 07.27',
+    seats: ['VIP', 'R', 'S', 'A'],
+    basePrice: { VIP: 170000, R: 154000, S: 110000, A: 77000, U: 60000 },
+    bookUrl: { interpark: 'https://tickets.interpark.com' },
+    schedule: [
+      { year:2026, month:5, d:10, dow:3, times:['19:30'], cast:'옥주현·마리아' },
+      { year:2026, month:5, d:11, dow:4, times:['19:30'], cast:'김소현·마리아' },
+      { year:2026, month:5, d:13, dow:6, times:['14:00','19:30'], cast:'옥주현·마리아' },
+      { year:2026, month:5, d:14, dow:0, times:['14:00'], cast:'김소현·마리아' },
+      { year:2026, month:5, d:17, dow:3, times:['19:30'], cast:'옥주현·마리아' },
+      { year:2026, month:5, d:18, dow:4, times:['19:30'], cast:'김소현·마리아' },
+      { year:2026, month:5, d:20, dow:6, times:['14:00','19:30'], cast:'옥주현·마리아' },
+      { year:2026, month:5, d:21, dow:0, times:['14:00'], cast:'김소현·마리아' },
+      { year:2026, month:5, d:24, dow:3, times:['19:30'], cast:'옥주현·마리아' },
+      { year:2026, month:5, d:27, dow:6, times:['14:00','19:30'], cast:'김소현·마리아' },
+    ],
+    discounts: [
+      {
+        id: 'timesale_yes',
+        badge: 'b-ts', label: '🔥 타임세일', name: '예스24 슈퍼특가 28%',
+        pct: 28, expire: '5월 23일(토) 자정 마감', urgent: true,
+        activeDates: [10,11,13,14],
+        condition: (s) => true,
+        appliesToUnseat: true,
+        bookLink: 'https://ticket.yes24.com'
+      },
+      {
+        id: 'early',
+        badge: 'b-early', label: '조기예매', name: '프리뷰 할인 30%',
+        pct: 30, expire: '~2026.06.10',
+        activeDates: [10,11,13,14,17,18],
+        condition: (s) => true,
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      },
+      {
+        id: 'student',
+        badge: 'b-student', label: '대학생', name: '대학생 할인 15%',
+        pct: 15, expire: '상시',
+        condition: (s) => s.identity === 'student',
+        appliesToUnseat: false,
+        bookLink: 'https://tickets.interpark.com'
+      }
+    ]
+  }
+];
+
+// ══════════════════════════════════════════
+// 상태
+// ══════════════════════════════════════════
+const STATE = {
+  telecom: 'kt',
+  identity: 'student',
+  seat: 'R',
+  unseat: true,
+  currentShow: null,
+  currentMonth: { year: 2026, month: 5 },
+  selectedDay: null,
+  wishlist: JSON.parse(localStorage.getItem('wishlist') || '[]'),
+  alerts: JSON.parse(localStorage.getItem('alerts') || '[]')
+};
+
+// ══════════════════════════════════════════
+// 헬퍼
+// ══════════════════════════════════════════
+function getApplicableDiscounts(show, dayNum) {
+  return show.discounts.filter(dc => {
+    if (dc.activeDates && !dc.activeDates.includes(dayNum)) return false;
+    return dc.condition(STATE);
+  });
+}
+
+function calcPrice(dc, show, seat) {
+  if (dc.isUnseat) return dc.fixedPrice[seat] || dc.fixedPrice['R'];
+  const base = show.basePrice[seat] || show.basePrice['R'];
+  return Math.round(base * (1 - dc.pct / 100));
+}
+
+function getBestPrice(show, dayNum, seat) {
+  const discs = getApplicableDiscounts(show, dayNum);
+  if (discs.length === 0) return show.basePrice[seat] || show.basePrice['R'];
+  return Math.min(...discs.map(dc => calcPrice(dc, show, seat)));
+}
+
+function getDayType(show, dayNum) {
+  const discs = getApplicableDiscounts(show, dayNum);
+  if (discs.some(d => d.id && d.id.startsWith('timesale'))) return 'sale';
+  const meaningful = discs.filter(d => !d.isUnseat);
+  if (meaningful.length > 0) return 'ok';
+  if (discs.some(d => d.isUnseat)) return 'ok';
+  return 'normal';
+}
+
+function fmt(n) { return n.toLocaleString(); }
+function fmtMan(n) { return (n / 10000).toFixed(1) + '만'; }
+
+// ══════════════════════════════════════════
+// 페이지 전환
+// ══════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+// 목록 페이지
+// ══════════════════════════════════════════
+function renderList() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  const grid = document.getElementById('showGrid');
+  grid.innerHTML = '';
+
+  let shows = SHOWS.filter(s => !query || s.title.includes(query) || s.venue.includes(query));
+
+  shows.forEach(show => {
+    const seat = STATE.seat === 'U' ? 'U' : (show.seats.includes(STATE.seat) ? STATE.seat : show.seats[show.seats.length - 1]);
+    const allDiscs = show.discounts.filter(dc => dc.condition(STATE));
+    const bestDisc = allDiscs.sort((a,b) => calcPrice(a,show,seat) - calcPrice(b,show,seat))[0];
+    const bestPrice = bestDisc ? calcPrice(bestDisc, show, seat) : (show.basePrice[seat] || show.basePrice['R']);
+    const origPrice = show.basePrice[seat] || show.basePrice['R'];
+    const inWish = STATE.wishlist.includes(show.id);
+
+    const card = document.createElement('div');
+    card.className = 'show-card';
+
+    // 할인 행 최대 3개
+    const discRows = allDiscs.slice(0, 3).map(dc => {
+      const price = calcPrice(dc, show, seat);
+      const isFirst = dc === allDiscs[0];
+      return `
+        <div class="card-disc-row">
+          <div class="card-disc-left">
+            <span class="badge ${dc.badge}">${dc.label}</span>
+            <span class="disc-name">${dc.name}</span>
+            ${dc.urgent ? `<div class="urgent"><div class="urgent-dot"></div>${dc.expire}</div>` : `<span class="disc-expire">${dc.expire}</span>`}
+          </div>
+          <div class="card-disc-right">
+            ${dc.pct ? `<span class="disc-pct">${dc.pct}%</span>` : ''}
+            <span class="disc-price${isFirst ? ' best' : ''}">${fmt(price)}원</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="card-title">${show.title}</div>
+          <div class="card-venue">${show.venue} · ${show.period}</div>
+        </div>
+        <div class="best-price-box">
+          <div class="best-label">내 조건 최저가 (${seat}석)</div>
+          <div class="best-amount">${fmt(bestPrice)}원</div>
+          ${bestPrice < origPrice ? `<div class="best-original">${fmt(origPrice)}원</div>` : ''}
+        </div>
+      </div>
+      <div class="card-discounts">${discRows || '<div style="font-size:13px;color:var(--text3);padding:6px 0">내 조건에 해당하는 할인이 없습니다</div>'}</div>
+      <div class="card-footer">
+        <span class="card-period">캐스팅 · 날짜별 최저가 보기 →</span>
+        <button class="wish-btn ${inWish ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishFromList('${show.id}', this)">
+          ${inWish ? '♥ 찜 중' : '♡ 찜하기'}
+        </button>
+      </div>`;
+
+    card.addEventListener('click', () => openDetail(show.id));
+    grid.appendChild(card);
+  });
+
+  if (shows.length === 0) {
+    grid.innerHTML = '<div class="no-results">검색 결과가 없습니다</div>';
+  }
+}
+
+function toggleWishFromList(showId, btn) {
+  const idx = STATE.wishlist.indexOf(showId);
+  if (idx === -1) {
+    STATE.wishlist.push(showId);
+    btn.className = 'wish-btn active';
+    btn.textContent = '♥ 찜 중';
+  } else {
+    STATE.wishlist.splice(idx, 1);
+    btn.className = 'wish-btn';
+    btn.textContent = '♡ 찜하기';
+  }
+  localStorage.setItem('wishlist', JSON.stringify(STATE.wishlist));
+}
+
+// ══════════════════════════════════════════
+// 상세 페이지
+// ══════════════════════════════════════════
+function openDetail(showId) {
+  const show = SHOWS.find(s => s.id === showId);
+  STATE.currentShow = show;
+  STATE.selectedDay = null;
+
+  document.getElementById('detailName').textContent = show.title;
+  document.getElementById('detailVenue').textContent = show.venue + ' · ' + show.period;
+
+  // 좌석 탭 생성
+  const seatRow = document.getElementById('seatRow');
+  seatRow.innerHTML = '<span class="seat-label">좌석 등급</span>';
+  show.seats.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'tag' + (s === STATE.seat ? ' active' : '');
+    btn.dataset.group = 'seat';
+    btn.dataset.val = s;
+    btn.textContent = s + '석';
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-group="seat"]').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      STATE.seat = s;
+      renderCalendar();
+      if (STATE.selectedDay) renderPanel(STATE.selectedDay);
+      renderList();
+    });
+    seatRow.appendChild(btn);
+  });
+  // 비지정석도 추가
+  const ubtn = document.createElement('button');
+  ubtn.className = 'tag' + (STATE.seat === 'U' ? ' active' : '');
+  ubtn.dataset.group = 'seat';
+  ubtn.dataset.val = 'U';
+  ubtn.textContent = '비지정석';
+  ubtn.addEventListener('click', () => {
+    document.querySelectorAll('[data-group="seat"]').forEach(t => t.classList.remove('active'));
+    ubtn.classList.add('active');
+    STATE.seat = 'U';
+    renderCalendar();
+    if (STATE.selectedDay) renderPanel(STATE.selectedDay);
+  });
+  seatRow.appendChild(ubtn);
+
+  // 이번 달 찾기
+  const firstDate = show.schedule[0];
+  if (firstDate) STATE.currentMonth = { year: firstDate.year, month: firstDate.month };
+
+  document.getElementById('panelDate').textContent = '날짜를 선택해주세요';
+  document.getElementById('selInfoBox').style.display = 'none';
+  document.getElementById('discList').innerHTML = '<div class="no-disc">← 달력에서 날짜를 선택하면<br>적용 가능한 할인을 보여드려요</div>';
+
+  updateWishBtn();
+  renderCalendar();
+  showPage('detail');
+}
+
+function renderCalendar() {
+  const show = STATE.currentShow;
+  const { year, month } = STATE.currentMonth;
+  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('calMonthLabel').textContent = `${year}년 ${monthNames[month]}`;
+
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const scheduledDays = new Set(
+    show.schedule.filter(s => s.year === year && s.month === month).map(s => s.d)
+  );
+
+  const grid = document.getElementById('calDays');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDow; i++) {
+    const b = document.createElement('div'); b.className = 'day-cell empty'; grid.appendChild(b);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    const dayData = show.schedule.find(s => s.year === year && s.month === month && s.d === d);
+    const hasShow = scheduledDays.has(d);
+
+    if (!hasShow) {
+      cell.className = 'day-cell na';
+      cell.innerHTML = `<div class="day-num">${d}</div>`;
+      grid.appendChild(cell);
+      continue;
+    }
+
+    const type = getDayType(show, d);
+    const isSelected = STATE.selectedDay && STATE.selectedDay.d === d && STATE.selectedDay.month === month;
+    cell.className = 'day-cell' + (isSelected ? ' selected' : '');
+
+    const dow = dayData.dow;
+    const bestPrice = getBestPrice(show, d, STATE.seat === 'U' ? 'U' : STATE.seat);
+    const dotColor = type === 'sale' ? 'var(--red)' : type === 'ok' ? 'var(--green)' : 'var(--border2)';
+    const priceClass = type === 'sale' ? 'price-sale' : type === 'ok' ? 'price-ok' : 'price-normal';
+
+    const timeBadges = dayData.times.map(t =>
+      `<span class="time-badge${type==='sale'?' sale':''}">${t}</span>`
+    ).join('');
+
+    cell.innerHTML = `
+      <div class="day-num${dow===0?' is-sun':''}">${d}</div>
+      <div class="day-dot" style="background:${dotColor}"></div>
+      <div class="day-price ${priceClass}">${fmtMan(bestPrice)}</div>
+      <div class="times-row">${timeBadges}</div>`;
+
+    cell.addEventListener('click', () => {
+      STATE.selectedDay = dayData;
+      renderCalendar();
+      renderPanel(dayData);
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function renderPanel(dayData) {
+  const show = STATE.currentShow;
+  const seat = STATE.seat === 'U' ? 'U' : STATE.seat;
+  const dow = ['일','월','화','수','목','금','토'];
+  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+  document.getElementById('panelDate').textContent =
+    `${monthNames[dayData.month]} ${dayData.d}일 (${dow[dayData.dow]}) 할인 정보`;
+  document.getElementById('selInfoBox').style.display = 'block';
+  document.getElementById('panelCast').textContent = '캐스팅: ' + dayData.cast;
+  document.getElementById('panelTimes').textContent = '회차: ' + dayData.times.join(' / ');
+
+  const list = document.getElementById('discList');
+  list.innerHTML = '';
+
+  const discs = getApplicableDiscounts(show, dayData.d);
+  const seated = discs.filter(d => !d.isUnseat).sort((a, b) => calcPrice(a, show, seat) - calcPrice(b, show, seat));
+  const unseat = discs.filter(d => d.isUnseat);
+  const all = [...seated, ...unseat];
+
+  if (all.length === 0) {
+    list.innerHTML = '<div class="no-disc">내 조건에 해당하는 할인이 없습니다</div>';
+    return;
+  }
+
+  all.forEach((dc, i) => {
+    const price = calcPrice(dc, show, seat);
+    const isFirst = i === 0;
+    const item = document.createElement('div');
+    item.className = 'discount-item';
+    item.innerHTML = `
+      <div class="di-top">
+        <div class="di-left">
+          <span class="badge ${dc.badge}">${dc.label}</span>
+          <span class="di-name">${dc.name}</span>
+        </div>
+        <div class="di-right">
+          ${dc.pct ? `<span class="di-pct">${dc.pct}%</span>` : ''}
+          <span class="di-price${isFirst ? ' best' : ''}">${fmt(price)}원</span>
+        </div>
+      </div>
+      <div class="${dc.urgent ? 'di-urgent' : 'di-expire'}">${dc.urgent ? '⏰ ' : ''}${dc.expire}</div>
+      <button class="book-btn${isFirst ? ' primary' : ''}" onclick="window.open('${dc.bookLink}','_blank')">예매하기 →</button>`;
+    list.appendChild(item);
+  });
+}
+
+// ══════════════════════════════════════════
+// 찜 / 알림
+// ══════════════════════════════════════════
+function updateWishBtn() {
+  const btn = document.getElementById('wishBtn');
+  const inWish = STATE.currentShow && STATE.wishlist.includes(STATE.currentShow.id);
+  btn.className = 'icon-btn' + (inWish ? ' on' : '');
+  btn.textContent = inWish ? '♥ 찜 중' : '♡ 찜하기';
+}
+
+function toggleWish() {
+  if (!STATE.currentShow) return;
+  const id = STATE.currentShow.id;
+  const idx = STATE.wishlist.indexOf(id);
+  if (idx === -1) STATE.wishlist.push(id);
+  else STATE.wishlist.splice(idx, 1);
+  localStorage.setItem('wishlist', JSON.stringify(STATE.wishlist));
+  updateWishBtn();
+}
+
+function toggleAlert() {
+  alert('타임세일 알림 기능은 곧 추가될 예정이에요! 🔔');
+}
+
+// ══════════════════════════════════════════
+// 이벤트 연결
+// ══════════════════════════════════════════
+// 프로필 바 태그
+document.querySelectorAll('[data-group="telecom"], [data-group="identity"]').forEach(el => {
+  el.addEventListener('click', () => {
+    const g = el.dataset.group, v = el.dataset.val;
+    document.querySelectorAll(`[data-group="${g}"]`).forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    STATE[g] = v;
+    renderList();
+    if (STATE.currentShow) {
+      renderCalendar();
+      if (STATE.selectedDay) renderPanel(STATE.selectedDay);
+    }
+  });
+});
+
+document.getElementById('unseatToggle').addEventListener('change', e => {
+  STATE.unseat = e.target.checked;
+  renderList();
+  if (STATE.currentShow) {
+    renderCalendar();
+    if (STATE.selectedDay) renderPanel(STATE.selectedDay);
+  }
+});
+
+document.getElementById('searchInput').addEventListener('input', renderList);
+document.getElementById('sortSelect').addEventListener('change', renderList);
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  let { year, month } = STATE.currentMonth;
+  month--; if (month < 0) { month = 11; year--; }
+  STATE.currentMonth = { year, month };
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  let { year, month } = STATE.currentMonth;
+  month++; if (month > 11) { month = 0; year++; }
+  STATE.currentMonth = { year, month };
+  renderCalendar();
+});
+
+// ── 초기 렌더
+renderList();
+</script>
+</body>
+</html>
